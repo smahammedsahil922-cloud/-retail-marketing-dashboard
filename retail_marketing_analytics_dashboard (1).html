@@ -1,0 +1,298 @@
+
+<h2 class="sr-only">Retail & Marketing Analytics Dashboard — Customer segmentation, sales trends, and channel performance.</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.dash{padding:1rem 0}
+.section-label{font-size:11px;letter-spacing:.06em;color:var(--color-text-tertiary);text-transform:uppercase;margin-bottom:8px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.kpi-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.kpi-delta{font-size:11px;margin-top:3px}
+.kpi-delta.up{color:#3B6D11}.kpi-delta.down{color:#A32D2D}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:12px;color:var(--color-text-secondary)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.seg-list{display:flex;flex-direction:column;gap:8px}
+.seg-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.seg-name{width:80px;color:var(--color-text-secondary);flex-shrink:0}
+.seg-bar-wrap{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.seg-bar{height:100%;border-radius:4px}
+.seg-pct{font-size:12px;color:var(--color-text-primary);font-weight:500;min-width:32px;text-align:right}
+.channel-list{display:flex;flex-direction:column;gap:8px}
+.ch-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.ch-name{width:70px;color:var(--color-text-secondary);flex-shrink:0;font-size:12px}
+.ch-bar-wrap{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.ch-bar{height:100%;border-radius:4px}
+.ch-roas{font-size:12px;color:var(--color-text-primary);font-weight:500;min-width:38px;text-align:right}
+.tab-bar{display:flex;gap:4px;margin-bottom:12px}
+.tab{font-size:12px;padding:5px 12px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-tertiary);background:transparent;color:var(--color-text-secondary)}
+.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.heat-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heat-cell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--color-text-secondary)}
+.heat-day-label{font-size:10px;color:var(--color-text-tertiary);text-align:center;padding-bottom:4px}
+.rfm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rfm-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.rfm-count{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.rfm-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.rfm-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:var(--border-radius-md);margin-bottom:6px}
+</style>
+
+<div class="dash">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-currency-dollar" aria-hidden="true"></i> Total revenue</div>
+    <div class="kpi-val">$4.82M</div>
+    <div class="kpi-delta up"><i class="ti ti-arrow-up" aria-hidden="true"></i> +12.4% vs last year</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-users" aria-hidden="true"></i> Total customers</div>
+    <div class="kpi-val">38,210</div>
+    <div class="kpi-delta up"><i class="ti ti-arrow-up" aria-hidden="true"></i> +8.1% vs last year</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-repeat" aria-hidden="true"></i> Conversion rate</div>
+    <div class="kpi-val">3.67%</div>
+    <div class="kpi-delta down"><i class="ti ti-arrow-down" aria-hidden="true"></i> −0.3pp vs last year</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label"><i class="ti ti-chart-line" aria-hidden="true"></i> Avg order value</div>
+    <div class="kpi-val">$126</div>
+    <div class="kpi-delta up"><i class="ti ti-arrow-up" aria-hidden="true"></i> +4.0% vs last year</div>
+  </div>
+</div>
+
+<div class="grid3">
+  <div class="card">
+    <div class="card-title">Monthly revenue & orders</div>
+    <div class="tab-bar" id="revTabs">
+      <button class="tab active" onclick="switchMetric('revenue')">Revenue</button>
+      <button class="tab" onclick="switchMetric('orders')">Orders</button>
+    </div>
+    <div class="legend" id="revLegend">
+      <span><span class="legend-dot" style="background:#378ADD"></span>This year</span>
+      <span><span class="legend-dot" style="background:#B5D4F4"></span>Last year</span>
+    </div>
+    <div style="position:relative;height:180px"><canvas id="revChart" role="img" aria-label="Monthly revenue comparison chart">Monthly revenue for current and prior year.</canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Category mix</div>
+    <div style="position:relative;height:140px;margin-bottom:8px"><canvas id="catChart" role="img" aria-label="Donut chart of revenue by product category">Category mix: Electronics 34%, Apparel 22%, Home 19%, Beauty 14%, Other 11%.</canvas></div>
+    <div class="legend" style="justify-content:center">
+      <span><span class="legend-dot" style="background:#378ADD"></span>Electronics 34%</span>
+      <span><span class="legend-dot" style="background:#1D9E75"></span>Apparel 22%</span>
+      <span><span class="legend-dot" style="background:#D85A30"></span>Home 19%</span>
+      <span><span class="legend-dot" style="background:#D4537E"></span>Beauty 14%</span>
+      <span><span class="legend-dot" style="background:#888780"></span>Other 11%</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Customer segmentation (RFM)</div>
+    <div class="rfm-grid" style="margin-bottom:14px">
+      <div class="rfm-card">
+        <div class="rfm-badge" style="background:#EAF3DE;color:#3B6D11">Champions</div>
+        <div class="rfm-count">6,840</div>
+        <div class="rfm-label">18% of base</div>
+      </div>
+      <div class="rfm-card">
+        <div class="rfm-badge" style="background:#E6F1FB;color:#185FA5">Loyal</div>
+        <div class="rfm-count">9,170</div>
+        <div class="rfm-label">24% of base</div>
+      </div>
+      <div class="rfm-card">
+        <div class="rfm-badge" style="background:#FAEEDA;color:#854F0B">At risk</div>
+        <div class="rfm-count">5,350</div>
+        <div class="rfm-label">14% of base</div>
+      </div>
+      <div class="rfm-card">
+        <div class="rfm-badge" style="background:#FBEAF0;color:#993556">Dormant</div>
+        <div class="rfm-count">4,590</div>
+        <div class="rfm-label">12% of base</div>
+      </div>
+      <div class="rfm-card">
+        <div class="rfm-badge" style="background:#E1F5EE;color:#0F6E56">New</div>
+        <div class="rfm-count">7,250</div>
+        <div class="rfm-label">19% of base</div>
+      </div>
+      <div class="rfm-card">
+        <div class="rfm-badge" style="background:#F1EFE8;color:#5F5E5A">Prospects</div>
+        <div class="rfm-count">5,010</div>
+        <div class="rfm-label">13% of base</div>
+      </div>
+    </div>
+    <div class="section-label">Segment revenue share</div>
+    <div class="seg-list">
+      <div class="seg-row"><span class="seg-name">Champions</span><div class="seg-bar-wrap"><div class="seg-bar" style="width:58%;background:#639922"></div></div><span class="seg-pct">58%</span></div>
+      <div class="seg-row"><span class="seg-name">Loyal</span><div class="seg-bar-wrap"><div class="seg-bar" style="width:24%;background:#378ADD"></div></div><span class="seg-pct">24%</span></div>
+      <div class="seg-row"><span class="seg-name">At risk</span><div class="seg-bar-wrap"><div class="seg-bar" style="width:10%;background:#EF9F27"></div></div><span class="seg-pct">10%</span></div>
+      <div class="seg-row"><span class="seg-name">New</span><div class="seg-bar-wrap"><div class="seg-bar" style="width:5%;background:#1D9E75"></div></div><span class="seg-pct">5%</span></div>
+      <div class="seg-row"><span class="seg-name">Others</span><div class="seg-bar-wrap"><div class="seg-bar" style="width:3%;background:#888780"></div></div><span class="seg-pct">3%</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Marketing channel performance</div>
+    <div class="section-label" style="margin-bottom:10px">ROAS by channel</div>
+    <div class="channel-list" style="margin-bottom:18px">
+      <div class="ch-row"><span class="ch-name">Email</span><div class="ch-bar-wrap"><div class="ch-bar" style="width:88%;background:#378ADD"></div></div><span class="ch-roas">4.4×</span></div>
+      <div class="ch-row"><span class="ch-name">Organic</span><div class="ch-bar-wrap"><div class="ch-bar" style="width:78%;background:#1D9E75"></div></div><span class="ch-roas">3.9×</span></div>
+      <div class="ch-row"><span class="ch-name">Paid Search</span><div class="ch-bar-wrap"><div class="ch-bar" style="width:64%;background:#D85A30"></div></div><span class="ch-roas">3.2×</span></div>
+      <div class="ch-row"><span class="ch-name">Social</span><div class="ch-bar-wrap"><div class="ch-bar" style="width:50%;background:#D4537E"></div></div><span class="ch-roas">2.5×</span></div>
+      <div class="ch-row"><span class="ch-name">Display</span><div class="ch-bar-wrap"><div class="ch-bar" style="width:36%;background:#888780"></div></div><span class="ch-roas">1.8×</span></div>
+      <div class="ch-row"><span class="ch-name">Affiliate</span><div class="ch-bar-wrap"><div class="ch-bar" style="width:28%;background:#7F77DD"></div></div><span class="ch-roas">1.4×</span></div>
+    </div>
+    <div class="section-label" style="margin-bottom:8px">Spend vs revenue ($K)</div>
+    <div style="position:relative;height:150px"><canvas id="spendChart" role="img" aria-label="Bar chart of marketing spend versus revenue by channel">Marketing spend and revenue per channel.</canvas></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:12px">
+  <div class="card-title">Cohort retention — monthly (% of cohort still purchasing)</div>
+  <div style="overflow-x:auto">
+  <table id="cohortTable" style="width:100%;border-collapse:collapse;font-size:12px;min-width:560px"></table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Growth levers — what to do next</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px">
+    <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;cursor:pointer" onclick="sendPrompt('How can I reduce churn among At Risk and Dormant customers?')">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px"><i class="ti ti-alert-triangle" aria-hidden="true" style="color:#BA7517"></i> Win back At-Risk ↗</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">9,940 customers at risk of churning — build re-engagement campaigns</div>
+    </div>
+    <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;cursor:pointer" onclick="sendPrompt('Give me a strategy to grow the Loyal segment into Champions using personalised offers')">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px"><i class="ti ti-star" aria-hidden="true" style="color:#185FA5"></i> Upgrade Loyal → Champions ↗</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">9,170 loyal customers one nudge away from becoming top spenders</div>
+    </div>
+    <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;cursor:pointer" onclick="sendPrompt('How can I optimise my Display and Affiliate marketing channels to improve ROAS?')">
+      <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px"><i class="ti ti-chart-bar" aria-hidden="true" style="color:#3B6D11"></i> Boost low-ROAS channels ↗</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">Display (1.8×) and Affiliate (1.4×) underperform — reallocate or optimise</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const revThis = [310,285,340,395,420,460,405,480,510,490,530,595];
+const revLast = [270,255,295,340,370,410,355,425,445,430,470,525];
+const ordThis = [2450,2280,2710,3100,3350,3680,3250,3840,4080,3920,4250,4760];
+const ordLast = [2140,2020,2340,2700,2950,3260,2840,3390,3550,3440,3760,4200];
+
+let activeMetric = 'revenue';
+
+const revCtx = document.getElementById('revChart').getContext('2d');
+let revChart = new Chart(revCtx,{
+  type:'bar',
+  data:{
+    labels:months,
+    datasets:[
+      {label:'This year',data:revThis,backgroundColor:'#378ADD',borderRadius:3,borderSkipped:false},
+      {label:'Last year',data:revLast,backgroundColor:'#B5D4F4',borderRadius:3,borderSkipped:false}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>activeMetric==='revenue'?'$'+c.raw+'K':c.raw.toLocaleString()+' orders'}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:10},color:'#888780'}},
+      y:{grid:{color:'rgba(136,135,128,.15)'},ticks:{font:{size:10},color:'#888780',callback:v=>activeMetric==='revenue'?'$'+v+'K':v.toLocaleString()}}
+    }
+  }
+});
+
+function switchMetric(m){
+  activeMetric=m;
+  revChart.data.datasets[0].data=m==='revenue'?revThis:ordThis;
+  revChart.data.datasets[1].data=m==='revenue'?revLast:ordLast;
+  revChart.options.scales.y.ticks.callback=v=>m==='revenue'?'$'+v+'K':v.toLocaleString();
+  revChart.update();
+  document.querySelectorAll('#revTabs .tab').forEach(t=>t.classList.toggle('active',t.textContent.toLowerCase()===m));
+}
+
+const catCtx = document.getElementById('catChart').getContext('2d');
+new Chart(catCtx,{
+  type:'doughnut',
+  data:{
+    labels:['Electronics','Apparel','Home','Beauty','Other'],
+    datasets:[{data:[34,22,19,14,11],backgroundColor:['#378ADD','#1D9E75','#D85A30','#D4537E','#888780'],borderWidth:0,hoverOffset:4}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+'%'}}}}
+});
+
+const spendCtx = document.getElementById('spendChart').getContext('2d');
+new Chart(spendCtx,{
+  type:'bar',
+  data:{
+    labels:['Email','Organic','Paid Search','Social','Display','Affiliate'],
+    datasets:[
+      {label:'Spend',data:[45,0,190,130,80,60],backgroundColor:'#B5D4F4',borderRadius:3,borderSkipped:false},
+      {label:'Revenue',data:[198,0,608,325,144,84],backgroundColor:'#378ADD',borderRadius:3,borderSkipped:false}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.raw+'K'}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:10},color:'#888780'}},
+      y:{grid:{color:'rgba(136,135,128,.15)'},ticks:{font:{size:10},color:'#888780',callback:v=>'$'+v+'K'}}
+    }
+  }
+});
+
+const cohorts = [
+  {name:'Jan',data:[100,42,28,21,17,13,10,8]},
+  {name:'Feb',data:[100,44,30,23,18,14,11]},
+  {name:'Mar',data:[100,41,27,20,16,12]},
+  {name:'Apr',data:[100,46,31,24,19]},
+  {name:'May',data:[100,43,29,22]},
+  {name:'Jun',data:[100,45,30]},
+  {name:'Jul',data:[100,44]},
+  {name:'Aug',data:[100]},
+];
+
+function retColor(v){
+  if(v===100)return'#E6F1FB';
+  if(v>=40)return'#B5D4F4';
+  if(v>=25)return'#85B7EB';
+  if(v>=15)return'#378ADD';
+  return'#185FA5';
+}
+function retTextColor(v){
+  return v>=25?'#042C53':'#E6F1FB';
+}
+
+const tbl = document.getElementById('cohortTable');
+const hdr = document.createElement('tr');
+hdr.innerHTML='<th style="text-align:left;padding:5px 8px;font-size:11px;color:var(--color-text-secondary);font-weight:400;border-bottom:0.5px solid var(--color-border-tertiary)">Cohort</th>'+
+  ['M0','M1','M2','M3','M4','M5','M6','M7'].map(m=>`<th style="padding:5px 6px;font-size:11px;color:var(--color-text-secondary);font-weight:400;border-bottom:0.5px solid var(--color-border-tertiary)">${m}</th>`).join('');
+tbl.appendChild(hdr);
+cohorts.forEach(c=>{
+  const tr=document.createElement('tr');
+  let cells=`<td style="padding:5px 8px;font-size:12px;color:var(--color-text-secondary)">${c.name}</td>`;
+  for(let i=0;i<8;i++){
+    if(i<c.data.length){
+      const v=c.data[i];
+      const bg=retColor(v);
+      const tc=retTextColor(v);
+      cells+=`<td style="padding:4px 6px;text-align:center;font-size:12px;background:${bg};color:${tc};border-radius:3px;font-weight:${v===100?500:400}">${v}%</td>`;
+    } else {
+      cells+=`<td style="padding:4px 6px"></td>`;
+    }
+  }
+  tr.innerHTML=cells;
+  tbl.appendChild(tr);
+});
+</script>
